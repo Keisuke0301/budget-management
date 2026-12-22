@@ -17,7 +17,7 @@ interface ChoreStatsModalProps {
   isOpen: boolean;
   onClose: () => void;
   refreshTrigger: number;
-  totals: Totals;
+  totals?: Totals;
   onGachaDraw: () => void;
 }
 
@@ -26,8 +26,9 @@ interface Stats {
   count: number;
 }
 
-export function ChoreStatsModal({ isOpen, onClose, refreshTrigger, totals, onGachaDraw }: ChoreStatsModalProps) {
+export function ChoreStatsModal({ isOpen, onClose, refreshTrigger, totals: initialTotals, onGachaDraw }: ChoreStatsModalProps) {
   const [stats, setStats] = useState<Record<string, Stats>>({});
+  const [totals, setTotals] = useState<Totals>(initialTotals ?? { keisuke: 0, keiko: 0, total: 0 });
   const [loading, setLoading] = useState(false);
   const [activeView, setActiveView] = useState<'stats' | 'rewards'>('stats');
 
@@ -42,8 +43,20 @@ export function ChoreStatsModal({ isOpen, onClose, refreshTrigger, totals, onGac
         "けいすけ": { totalPoints: 0, count: 0 },
         "けいこ": { totalPoints: 0, count: 0 }
       };
+      const newTotals: Totals = { keisuke: 0, keiko: 0, total: 0 };
 
-      data.filter(chore => chore.category !== 'ガチャ').forEach(chore => {
+      data.forEach(chore => {
+        const multipliedScore = (chore.score || 0) * (chore.multiplier || 1);
+
+        // 所持ポイント合計 (ガチャの消費分も含む)
+        if (chore.assignee === 'keisuke' || chore.assignee === 'けいすけ') {
+          newTotals.keisuke += multipliedScore;
+        } else if (chore.assignee === 'keiko' || chore.assignee === 'けいこ') {
+          newTotals.keiko += multipliedScore;
+        }
+
+        // 統計情報 (ガチャは除外)
+        if (chore.category === 'ガチャ') return;
         const assignee = chore.assignee || "不明";
         const displayName = (assignee === 'keisuke' || assignee === 'けいすけ') ? 'けいすけ' : 
                           (assignee === 'keiko' || assignee === 'けいこ') ? 'けいこ' : assignee;
@@ -51,11 +64,12 @@ export function ChoreStatsModal({ isOpen, onClose, refreshTrigger, totals, onGac
         if (!newStats[displayName]) {
           newStats[displayName] = { totalPoints: 0, count: 0 };
         }
-        const multipliedScore = (chore.score || 0) * (chore.multiplier || 1);
         newStats[displayName].totalPoints += multipliedScore;
         newStats[displayName].count += 1;
       });
+      newTotals.total = newTotals.keisuke + newTotals.keiko;
 
+      setTotals(newTotals);
       setStats(newStats);
     } catch (error) {
       console.error(error);

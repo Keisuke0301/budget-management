@@ -81,23 +81,21 @@ export async function GET(request: Request) {
     const daysFromMonthStart = Math.floor((startOfWeek.getTime() - startOfMonth.getTime()) / oneDay);
     const weekNumber = Math.floor(daysFromMonthStart / 7) + 1;
 
-    // --- データ取得 ---
-    const { data: expense_budgets, error: budgetError } = await supabase
-      .from("expense_budgets")
-      .select("category, amount");
-
-    if (budgetError) throw new Error(`予算の取得に失敗: ${budgetError.message}`);
-
-    const { data: expenses, error: expenseError } = await supabase
-      .from("expense_records")
-      .select("created_at, category, amount")
-      .gte("created_at", startOfMonth.toISOString())
-      .lte("created_at", endOfMonth.toISOString());
-
-    if (expenseError) throw new Error(`支出記録の取得に失敗: ${expenseError.message}`);
-
-    // --- ペットデータ、植物データおよび今日の家事データの取得 ---
-    const [petsRes, petItemsRes, plantsRes, todayChoresRes] = await Promise.all([
+    // --- データ取得 (全クエリを並列実行) ---
+    const [
+      budgetsRes,
+      expensesRes,
+      petsRes,
+      petItemsRes,
+      plantsRes,
+      todayChoresRes
+    ] = await Promise.all([
+      supabase.from("expense_budgets").select("category, amount"),
+      supabase
+        .from("expense_records")
+        .select("created_at, category, amount")
+        .gte("created_at", startOfMonth.toISOString())
+        .lte("created_at", endOfMonth.toISOString()),
       supabase.from("pet_info").select("*").order("created_at", { ascending: true }),
       supabase.from("pet_items").select("*").order("display_order", { ascending: true }),
       supabase.from("plant_info").select("*").order("planting_date", { ascending: true }).order("created_at", { ascending: true }),
@@ -106,6 +104,12 @@ export async function GET(request: Request) {
         .gte("created_at", startOfDay(today).toISOString())
         .lte("created_at", endOfDay(today).toISOString())
     ]);
+
+    if (budgetsRes.error) throw new Error(`予算の取得に失敗: ${budgetsRes.error.message}`);
+    if (expensesRes.error) throw new Error(`支出記録の取得に失敗: ${expensesRes.error.message}`);
+
+    const expense_budgets = budgetsRes.data || [];
+    const expenses = expensesRes.data || [];
 
     // 家事の集計
     const todayChoreCounts: Record<string, number> = {};

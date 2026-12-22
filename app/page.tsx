@@ -13,7 +13,7 @@ import { TabNavigation } from './components/TabNavigation';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
 import { Trophy } from 'lucide-react';
-import { MasterCategory, Chore, Totals, PetInfo, PetItem, DiaryRecord, PlantInfo } from './types';
+import { MasterCategory, PetInfo, PetItem, DiaryRecord, PlantInfo } from './types';
 import RewardsScreen from './components/RewardsScreen';
 import Gacha from './components/Gacha';
 import PetLogScreen, { PetAddModal, PetHistoryModal, PetRecordModal, PetEditModal } from './components/PetLogScreen';
@@ -46,7 +46,6 @@ export interface InitialData {
 export default function Home() {
   const [data, setData] = useState<InitialData | null>(null);
   const [choreMasterData, setChoreMasterData] = useState<MasterCategory[]>([]);
-  const [choreTotals, setChoreTotals] = useState<Totals>({ keisuke: 0, keiko: 0, total: 0 });
   const [todayChoreCounts, setTodayChoreCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -84,26 +83,16 @@ export default function Home() {
   const [dataUpdatedAt, setDataUpdatedAt] = useState(0);
   const [activeTab, setActiveTab] = useState<'budget' | 'chores' | 'pet' | 'diary' | 'garden'>('budget');
 
-  const fetchChoreTotals = useCallback(async () => {
+  const fetchChoreMasterData = useCallback(async () => {
     try {
-      const res = await fetch('/api/chores');
-      if (!res.ok) return;
-      const chores: Chore[] = await res.json();
-      
-      const totals: Totals = { keisuke: 0, keiko: 0, total: 0 };
-      chores.forEach(chore => {
-        const score = (chore.score || 0) * (chore.multiplier || 1);
-        // assignee の値が文字列である可能性を考慮して比較
-        if (chore.assignee === 'keisuke' || chore.assignee === 'けいすけ') {
-          totals.keisuke += score;
-        } else if (chore.assignee === 'keiko' || chore.assignee === 'けいこ') {
-          totals.keiko += score;
-        }
-      });
-      totals.total = totals.keisuke + totals.keiko;
-      setChoreTotals(totals);
-    } catch (e) {
-      console.error('Failed to fetch chore totals:', e);
+      const choreMasterRes = await fetch('/api/initial-data/chores');
+      if (!choreMasterRes.ok) {
+        throw new Error("家事マスターデータの取得に失敗しました");
+      }
+      const choreMasterResult = await choreMasterRes.json();
+      setChoreMasterData(choreMasterResult);
+    } catch (e: unknown) {
+      console.error('Failed to fetch chore master data:', e);
     }
   }, []);
 
@@ -112,42 +101,34 @@ export default function Home() {
     setLoading(true);
     setError(null);
     try {
-      const [initRes, choreMasterRes] = await Promise.all([
-        fetch('/api/initial-data'),
-        fetch('/api/initial-data/chores')
-      ]);
+      const initRes = await fetch('/api/initial-data');
 
       if (!initRes.ok) throw new Error("初期データの取得に失敗しました");
-      if (!choreMasterRes.ok) throw new Error("家事マスターデータの取得に失敗しました");
 
       const initResult = await initRes.json();
-      const choreMasterResult = await choreMasterRes.json();
 
       setData(initResult);
       setPets(initResult.pets || []);
       setPetItems(initResult.petItems || []);
       setPlants(initResult.plants || []);
       setTodayChoreCounts(initResult.todayChoreCounts || {});
-      setChoreMasterData(choreMasterResult);
       setDataUpdatedAt(Date.now());
-      
-      // 家事ポイントの合計も取得
-      await fetchChoreTotals();
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : String(e);
       setError(message);
     } finally {
       setLoading(false);
     }
-  }, [fetchChoreTotals]);
+  }, []);
 
   useEffect(() => {
     fetchData();
-  }, [fetchData]);
+    // 家事マスターデータは初期表示をブロックせずバックグラウンドで初回のみ取得
+    fetchChoreMasterData();
+  }, [fetchData, fetchChoreMasterData]);
 
   const handleChoreUpdate = () => {
     setChoreRefreshTrigger(Date.now());
-    fetchChoreTotals();
   };
 
   const handlePetUpdate = () => {
@@ -393,7 +374,6 @@ export default function Home() {
         isOpen={isChoreStatsModalOpen}
         onClose={() => setIsChoreStatsModalOpen(false)}
         refreshTrigger={choreRefreshTrigger}
-        totals={choreTotals}
         onGachaDraw={handleChoreUpdate}
       />
 

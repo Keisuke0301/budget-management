@@ -82,7 +82,7 @@ export default function Home() {
 
   const [choreRefreshTrigger, setChoreRefreshTrigger] = useState(0);
   const [dataUpdatedAt, setDataUpdatedAt] = useState(0);
-  const [activeTab, setActiveTab] = useState<'budget' | 'chores' | 'pet' | 'diary' | 'garden'>('chores');
+  const [activeTab, setActiveTab] = useState<'budget' | 'chores' | 'pet' | 'diary' | 'garden'>('budget');
 
   const fetchChoreTotals = useCallback(async () => {
     try {

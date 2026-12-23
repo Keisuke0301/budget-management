@@ -22,6 +22,12 @@ import DiaryScreen from './components/DiaryScreen';
 import { DiaryModal } from './components/DiaryModal';
 
 
+export interface MonthlyExpense {
+  created_at: string;
+  category: string;
+  amount: number;
+}
+
 // データの方を定義しておくと、コードが書きやすくなります
 export interface InitialData {
   foodBudget: number;
@@ -41,6 +47,7 @@ export interface InitialData {
   petItems: PetItem[];
   plants: PlantInfo[];
   todayChoreCounts: Record<string, number>;
+  monthlyExpenses?: MonthlyExpense[];
 }
 
 export default function Home() {

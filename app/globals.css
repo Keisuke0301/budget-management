@@ -111,32 +111,64 @@ button:not([data-slot]):hover {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  gap: 3px;
 }
 .calendar-day {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 32px;
-  font-size: 14px;
-  border-radius: 50%;
+  gap: 1px;
+  min-height: 44px;
+  padding: 4px 1px;
+  font-size: 13px;
+  border-radius: 10px;
   position: relative;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.1s, box-shadow 0.15s;
+}
+.calendar-day:active {
+  transform: scale(0.96);
+}
+.calendar-day-number {
+  line-height: 1.1;
+}
+.calendar-day-amount {
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .day-in-month {
-  cursor: default;
+  cursor: pointer;
 }
 .day-other-month {
   color: #ccc;
-  cursor: default;
+  cursor: pointer;
 }
 .day-in-week {
   background-color: #eaf4ff;
+}
+.day-has-expense:not(.day-today) {
+  background-color: #f3f0ff;
+}
+.day-has-expense.day-in-week:not(.day-today) {
+  background-color: #dfe9ff;
 }
 .day-today {
   font-weight: bold;
   color: white;
   background-color: #66a6ff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, .2);
+}
+.day-selected {
+  box-shadow: 0 0 0 2px #6366f1;
 }
 /* ▲▲▲ ここまで ▲▲▲ */
 

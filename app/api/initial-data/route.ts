@@ -162,7 +162,8 @@ export async function GET(request: Request) {
       pets: petsRes.data || [],
       petItems: petItemsRes.data || [],
       plants: plantsRes.data || [],
-      todayChoreCounts: todayChoreCounts
+      todayChoreCounts: todayChoreCounts,
+      monthlyExpenses: expenses
     };
 
     return NextResponse.json(responseData);

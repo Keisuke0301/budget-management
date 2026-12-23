@@ -119,8 +119,8 @@ button:not([data-slot]):hover {
   justify-content: center;
   align-items: center;
   gap: 1px;
-  min-height: 44px;
-  padding: 4px 1px;
+  min-height: 40px;
+  padding: 3px 1px;
   font-size: 13px;
   border-radius: 10px;
   position: relative;

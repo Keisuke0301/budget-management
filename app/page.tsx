@@ -252,8 +252,27 @@ export default function Home() {
       <>
         <CalendarCard data={data} />
         <TotalsCard data={data} />
-        {/* スペーサー */}
-        <div className="h-20"></div>
+        <div className="grid grid-cols-2 gap-3 mt-1">
+          <Button
+            id="history-fab"
+            variant="outline"
+            className="h-12 rounded-2xl bg-white border-slate-200 text-slate-700 font-bold shadow-sm hover:bg-slate-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+            onClick={() => setIsHistoryModalOpen(true)}
+          >
+            <span className="text-lg leading-none">📜</span>
+            <span>履歴を見る</span>
+          </Button>
+          <Button
+            id="add-expense-fab"
+            className="h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md shadow-indigo-200/70 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5"
+            onClick={() => setIsExpenseModalOpen(true)}
+          >
+            <span className="text-xl leading-none font-black">＋</span>
+            <span>支出を追加</span>
+          </Button>
+        </div>
+        {/* 下部タブナビゲーションと重ならないためのスペーサー */}
+        <div className="h-28"></div>
       </>
     );
   };
@@ -314,20 +333,6 @@ export default function Home() {
       <div className="container">
         {renderContent()}
       </div>
-
-      {activeTab === 'budget' && (
-        <>
-          {/* 履歴ボタン (history-fab) */}
-          <Button id="history-fab" className="fab history-fab" onClick={() => setIsHistoryModalOpen(true)}>
-            📜
-          </Button>
-
-          {/* 追加ボタン (add-expense-fab) */}
-          <Button id="add-expense-fab" className="fab" onClick={() => setIsExpenseModalOpen(true)}>
-            ＋
-          </Button>
-        </>
-      )}
 
       {activeTab === 'chores' && (
         <>

@@ -261,20 +261,20 @@ export default function Home() {
   return (
     <>
       <Toaster position="top-center" />
-      <header className="relative h-24 w-full overflow-hidden bg-[#FBD22A] border-b border-[#E5BC1C]/60 shadow-[0_4px_14px_rgba(128,42,45,0.08)]">
+      <header className="relative h-11 w-full overflow-hidden bg-[#FBD22A] border-b border-[#E5BC1C]/60 shadow-[0_2px_8px_rgba(128,42,45,0.08)]">
         {/* 温かみのある背景グラデーション */}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 20% 50%, rgba(255, 248, 176, 0.45) 0%, transparent 55%)",
+              "radial-gradient(circle at 20% 50%, rgba(255, 248, 176, 0.4) 0%, transparent 55%)",
           }}
         />
 
-        <div className="relative mx-auto flex h-full w-full max-w-[580px] items-center justify-start pl-6 pr-28 sm:justify-center sm:px-6">
-          {/* タイトル背景のキャラクター画像（黄色背景とシームレスに馴染ませる） */}
-          <div className="pointer-events-none absolute inset-y-0 right-2 sm:right-6 flex items-end">
-            <div className="relative h-full w-24 sm:w-28 overflow-hidden">
+        <div className="relative mx-auto flex h-full w-full max-w-[580px] items-center justify-center px-4">
+          {/* タイトル背景のキャラクター画像（見切れなし・元の高さ44px内に全体が収まる） */}
+          <div className="pointer-events-none absolute inset-y-0 right-3 sm:right-6 flex items-center py-0.5">
+            <div className="relative h-full aspect-square overflow-hidden">
               <Image
                 src="/images/title-bg.jpg"
                 alt=""
@@ -282,14 +282,14 @@ export default function Home() {
                 width={400}
                 height={400}
                 priority
-                className="h-full w-full object-contain object-bottom scale-[1.06] origin-bottom select-none"
+                className="h-full w-full object-contain object-center select-none"
               />
-              {/* 端の色差をなくして背景色に溶け込ませるフェード */}
+              {/* 左右の端のみ背景色 #FBD22A に自然に馴染ませるフェード */}
               <div
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(to right, #FBD22A 0%, transparent 16%, transparent 84%, #FBD22A 100%), linear-gradient(to bottom, #FBD22A 0%, transparent 10%)",
+                    "linear-gradient(to right, #FBD22A 0%, transparent 8%, transparent 92%, #FBD22A 100%)",
                 }}
               />
             </div>
@@ -297,9 +297,9 @@ export default function Home() {
 
           {/* タイトル */}
           <div className="relative z-10 flex flex-col items-center">
-            <h1 className="relative group cursor-default rounded-full bg-[#FFF8B0]/85 px-5 py-1.5 shadow-[0_2px_10px_rgba(91,48,40,0.12)] ring-2 ring-[#802A2D]/15 backdrop-blur-[2px]">
+            <h1 className="relative group cursor-default rounded-full bg-[#FFF8B0]/85 px-4 py-0.5 shadow-[0_1px_6px_rgba(91,48,40,0.12)] ring-1 ring-[#802A2D]/15 backdrop-blur-[2px]">
               <span
-                className="text-2xl font-black tracking-tight text-[#5B3028]"
+                className="text-xl font-black tracking-tighter text-[#5B3028] leading-tight block"
                 style={{ textShadow: "0 1px 0 rgba(255,255,255,0.65)" }}
               >
                 Family Hub

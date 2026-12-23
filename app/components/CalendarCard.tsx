@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { CalendarDays, ShoppingBag, Utensils } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   format,
   eachDayOfInterval,
-  startOfMonth,
   endOfMonth,
   startOfWeek,
   endOfWeek,
@@ -28,7 +29,6 @@ interface DailySummary {
   count: number;
 }
 
-// 型定義はpage.tsxからインポートするのが望ましいが、簡単のため再定義
 interface InitialData {
   todayTime: number;
   startOfWeekTime: number;
@@ -84,31 +84,9 @@ export function CalendarCard({ data }: CalendarCardProps) {
   const weekOptions: StartOfWeekOptions = { weekStartsOn: 0 }; // カレンダー表示は日曜開始・土曜終了
   const calendarStart = startOfWeek(monthPeriodStart, weekOptions);
   const calendarEnd = endOfWeek(endOfMonth(monthPeriodStart), weekOptions);
-  
+
   const days = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
   const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
-
-  const getDayClassName = (day: Date, hasExpense: boolean, isSelected: boolean) => {
-    let classes = 'calendar-day';
-    if (isSameMonth(day, monthPeriodStart)) {
-      classes += ' day-in-month';
-    } else {
-      classes += ' day-other-month';
-    }
-    if (isWithinInterval(day, highlightedWeek)) {
-      classes += ' day-in-week';
-    }
-    if (hasExpense) {
-      classes += ' day-has-expense';
-    }
-    if (isSameDay(day, today)) {
-      classes += ' day-today';
-    }
-    if (isSelected) {
-      classes += ' day-selected';
-    }
-    return classes;
-  };
 
   const selectedSummary = selectedDateKey ? dailyExpenseMap[selectedDateKey] : null;
   const selectedDateLabel = selectedDateKey
@@ -116,23 +94,75 @@ export function CalendarCard({ data }: CalendarCardProps) {
     : null;
 
   return (
-    <Card className="pt-2 pb-4 gap-2">
-      <CardHeader className="py-2 px-4">
-        <h2 className="text-lg font-bold">
-          {format(monthPeriodStart, "yyyy年 M月期")} ({`第${weekNumber}週`})
-        </h2>
-      </CardHeader>
-      <CardContent id="calendar-container" className="pt-0 px-4 pb-0">
-        <div className="calendar-weekdays">
-          {weekdays.map(day => <div key={day}>{day}</div>)}
+    <Card className="rounded-3xl border border-slate-200/70 bg-white shadow-[0_4px_24px_rgba(15,23,42,0.05)] py-0 gap-0 overflow-hidden">
+      <CardHeader className="px-5 pt-4 pb-3 flex flex-row items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+            <CalendarDays className="size-4" strokeWidth={2.2} />
+          </div>
+          <h2 className="text-base font-extrabold tracking-tight text-slate-800 truncate">
+            {format(monthPeriodStart, "yyyy年 M月期")}
+          </h2>
+          <span className="shrink-0 rounded-full bg-indigo-50 border border-indigo-100/80 px-2 py-0.5 text-[11px] font-bold text-indigo-600">
+            第{weekNumber}週
+          </span>
         </div>
-        <div className="calendar-grid">
+        <div className="flex items-center gap-1.5 shrink-0 text-[11px] font-medium text-slate-400">
+          <span className="size-2.5 rounded-sm bg-indigo-100 border border-indigo-200/80" />
+          <span>今週</span>
+        </div>
+      </CardHeader>
+      <CardContent id="calendar-container" className="px-3.5 pb-4 pt-0">
+        <div className="grid grid-cols-7 text-center mb-1.5">
+          {weekdays.map((day, idx) => (
+            <div
+              key={day}
+              className={`text-[11px] font-bold py-1 ${
+                idx === 0
+                  ? "text-rose-400"
+                  : idx === 6
+                    ? "text-sky-500"
+                    : "text-slate-400"
+              }`}
+            >
+              {day}
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-1">
           {days.map(day => {
             const dateKey = format(day, "yyyy-MM-dd");
             const summary = dailyExpenseMap[dateKey];
             const hasExpense = Boolean(summary && summary.total > 0);
+            const inMonth = isSameMonth(day, monthPeriodStart);
+            const inWeek = isWithinInterval(day, highlightedWeek);
             const isToday = isSameDay(day, today);
             const isSelected = selectedDateKey === dateKey;
+            const dayOfWeek = day.getDay();
+
+            const cellStateClass = isToday
+              ? "bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_4px_12px_-3px_rgba(79,70,229,0.55)] font-extrabold"
+              : inWeek
+                ? "bg-indigo-50/85 hover:bg-indigo-100/80"
+                : hasExpense
+                  ? "bg-slate-50/90 hover:bg-slate-100"
+                  : "hover:bg-slate-50";
+
+            const numberColorClass = isToday
+              ? "text-white"
+              : !inMonth
+                ? "text-slate-300"
+                : dayOfWeek === 0
+                  ? "text-rose-500"
+                  : dayOfWeek === 6
+                    ? "text-sky-600"
+                    : "text-slate-700";
+
+            const selectedRingClass = isSelected
+              ? isToday
+                ? "ring-2 ring-indigo-300 ring-offset-1"
+                : "ring-2 ring-indigo-500/80 bg-white shadow-sm"
+              : "";
 
             return (
               <div
@@ -146,39 +176,64 @@ export function CalendarCard({ data }: CalendarCardProps) {
                     setSelectedDateKey(prev => (prev === dateKey ? null : dateKey));
                   }
                 }}
-                className={getDayClassName(day, hasExpense, isSelected)}
+                className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[42px] px-0.5 py-1 rounded-xl select-none cursor-pointer transition-all duration-150 active:scale-[0.95] ${cellStateClass} ${selectedRingClass}`}
               >
-                <span className="calendar-day-number">{format(day, "d")}</span>
+                <span className={`text-[13px] leading-tight font-semibold tabular-nums ${numberColorClass}`}>
+                  {format(day, "d")}
+                </span>
                 {hasExpense ? (
                   <span
-                    className={`calendar-day-amount ${isToday ? "text-white/95" : "text-indigo-600"}`}
+                    className={`text-[8.5px] font-bold leading-none tracking-tight tabular-nums max-w-full truncate ${
+                      isToday
+                        ? "text-white/95"
+                        : inMonth
+                          ? "text-indigo-600"
+                          : "text-indigo-300"
+                    }`}
                   >
                     {summary.total.toLocaleString()}
                   </span>
                 ) : (
-                  <span className="calendar-day-amount invisible" aria-hidden="true">0</span>
+                  <span className="text-[8.5px] leading-none invisible" aria-hidden="true">0</span>
                 )}
               </div>
             );
           })}
         </div>
 
-        {selectedDateKey && selectedDateLabel && (
-          <div className="mt-3 rounded-xl bg-slate-50 border border-slate-200/70 px-3 py-2 text-xs text-slate-700">
-            <div className="flex items-center justify-between font-bold">
-              <span>{selectedDateLabel}の支出</span>
-              <span className="text-sm text-slate-900 tabular-nums">
-                {selectedSummary ? `${selectedSummary.total.toLocaleString()}円` : "なし"}
-              </span>
-            </div>
-            {selectedSummary && (
-              <div className="mt-1 flex items-center gap-3 text-[11px] text-slate-500 tabular-nums">
-                <span>🥗 食費: {selectedSummary.food.toLocaleString()}円</span>
-                <span>🧻 日用品: {selectedSummary.dailyGoods.toLocaleString()}円</span>
+        <AnimatePresence initial={false}>
+          {selectedDateKey && selectedDateLabel && (
+            <motion.div
+              key="selected-day-summary"
+              initial={{ opacity: 0, height: 0, marginTop: 0 }}
+              animate={{ opacity: 1, height: "auto", marginTop: 12 }}
+              exit={{ opacity: 0, height: 0, marginTop: 0 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="rounded-2xl bg-slate-50/90 border border-slate-200/70 px-3.5 py-2.5 text-xs text-slate-700">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-slate-600">{selectedDateLabel}の支出</span>
+                  <span className="text-sm font-extrabold text-slate-900 tabular-nums">
+                    {selectedSummary ? `${selectedSummary.total.toLocaleString()}円` : "記録なし"}
+                  </span>
+                </div>
+                {selectedSummary && (
+                  <div className="mt-1.5 flex items-center gap-3 text-[11px] font-medium text-slate-500 tabular-nums">
+                    <span className="inline-flex items-center gap-1">
+                      <Utensils className="size-3 text-emerald-500" strokeWidth={2.3} />
+                      食費 {selectedSummary.food.toLocaleString()}円
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <ShoppingBag className="size-3 text-sky-500" strokeWidth={2.3} />
+                      日用品 {selectedSummary.dailyGoods.toLocaleString()}円
+                    </span>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </CardContent>
     </Card>
   );

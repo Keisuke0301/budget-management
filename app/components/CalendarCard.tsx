@@ -80,13 +80,13 @@ export function CalendarCard({ data }: CalendarCardProps) {
     return map;
   }, [monthlyExpenses]);
 
-  // カレンダーの表示範囲を計算（月の初日から週の初日まで）
-  const weekOptions: StartOfWeekOptions = { weekStartsOn: 1 }; // カレンダー表示も月曜開始・日曜終了
+  // カレンダーの表示範囲を計算（日曜開始・土曜終了）
+  const weekOptions: StartOfWeekOptions = { weekStartsOn: 0 };
   const calendarStart = startOfWeek(monthPeriodStart, weekOptions);
   const calendarEnd = endOfWeek(endOfMonth(monthPeriodStart), weekOptions);
 
   const days = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
-  const weekdays = ["月", "火", "水", "木", "金", "土", "日"];
+  const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
 
   const selectedSummary = selectedDateKey ? dailyExpenseMap[selectedDateKey] : null;
   const selectedDateLabel = selectedDateKey
@@ -107,20 +107,26 @@ export function CalendarCard({ data }: CalendarCardProps) {
             第{weekNumber}週
           </span>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0 text-[11px] font-medium text-slate-400">
-          <span className="size-2.5 rounded-sm bg-indigo-100 border border-indigo-200/80" />
-          <span>今週</span>
+        <div className="flex items-center gap-2.5 shrink-0 text-[10px] font-semibold text-slate-500">
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2.5 rounded-sm bg-indigo-100 ring-1 ring-inset ring-indigo-300/80" />
+            <span>今週</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2 rounded-full bg-emerald-500" />
+            <span>支出</span>
+          </span>
         </div>
       </CardHeader>
-      <CardContent id="calendar-container" className="px-3.5 pb-4 pt-0">
-        <div className="grid grid-cols-7 text-center mb-1.5">
+      <CardContent id="calendar-container" className="px-3.5 pb-3.5 pt-0">
+        <div className="grid grid-cols-7 text-center mb-1">
           {weekdays.map((day, idx) => (
             <div
               key={day}
-              className={`text-[11px] font-bold py-1 ${
-                idx === 6
+              className={`text-[11px] font-bold py-0.5 ${
+                idx === 0
                   ? "text-rose-400"
-                  : idx === 5
+                  : idx === 6
                     ? "text-sky-500"
                     : "text-slate-400"
               }`}
@@ -143,10 +149,8 @@ export function CalendarCard({ data }: CalendarCardProps) {
             const cellStateClass = isToday
               ? "bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_4px_12px_-3px_rgba(79,70,229,0.55)] font-extrabold"
               : inWeek
-                ? "bg-indigo-50/85 hover:bg-indigo-100/80"
-                : hasExpense
-                  ? "bg-slate-50/90 hover:bg-slate-100"
-                  : "hover:bg-slate-50";
+                ? "bg-indigo-50/95 ring-1 ring-inset ring-indigo-200/80 hover:bg-indigo-100/80"
+                : "hover:bg-slate-50";
 
             const numberColorClass = isToday
               ? "text-white"
@@ -161,7 +165,7 @@ export function CalendarCard({ data }: CalendarCardProps) {
             const selectedRingClass = isSelected
               ? isToday
                 ? "ring-2 ring-indigo-300 ring-offset-1"
-                : "ring-2 ring-indigo-500/80 bg-white shadow-sm"
+                : "ring-2 ring-indigo-500 bg-white shadow-sm"
               : "";
 
             return (
@@ -176,25 +180,37 @@ export function CalendarCard({ data }: CalendarCardProps) {
                     setSelectedDateKey(prev => (prev === dateKey ? null : dateKey));
                   }
                 }}
-                className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[42px] px-0.5 py-1 rounded-xl select-none cursor-pointer transition-all duration-150 active:scale-[0.95] ${cellStateClass} ${selectedRingClass}`}
+                className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[40px] px-0.5 py-1 rounded-xl select-none cursor-pointer transition-all duration-150 active:scale-[0.95] ${cellStateClass} ${selectedRingClass}`}
               >
+                {hasExpense && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-1 right-1 size-1.5 rounded-full ${
+                      isToday
+                        ? "bg-emerald-300 ring-1 ring-white/80"
+                        : inMonth
+                          ? "bg-emerald-500"
+                          : "bg-emerald-300/70"
+                    }`}
+                  />
+                )}
                 <span className={`text-[13px] leading-tight font-semibold tabular-nums ${numberColorClass}`}>
                   {format(day, "d")}
                 </span>
                 {hasExpense ? (
                   <span
-                    className={`text-[8.5px] font-bold leading-none tracking-tight tabular-nums max-w-full truncate ${
+                    className={`text-[8px] font-bold leading-none tracking-tight tabular-nums max-w-full truncate rounded px-1 py-px ${
                       isToday
-                        ? "text-white/95"
+                        ? "bg-white/20 text-white"
                         : inMonth
-                          ? "text-indigo-600"
-                          : "text-indigo-300"
+                          ? "bg-emerald-500/12 text-emerald-700"
+                          : "bg-emerald-500/8 text-emerald-500/70"
                     }`}
                   >
                     {summary.total.toLocaleString()}
                   </span>
                 ) : (
-                  <span className="text-[8.5px] leading-none invisible" aria-hidden="true">0</span>
+                  <span className="text-[8px] leading-none py-px invisible" aria-hidden="true">0</span>
                 )}
               </div>
             );

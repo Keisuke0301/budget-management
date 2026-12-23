@@ -250,7 +250,7 @@ export default function Home() {
 
     return (
       <div className="flex flex-col gap-3">
-        <TotalsCard data={data} />
+        <CalendarCard data={data} />
         <div className="flex items-stretch gap-2.5">
           <Button
             id="history-fab"
@@ -277,7 +277,7 @@ export default function Home() {
             <ChevronRight className="size-4 text-white/75" strokeWidth={2.5} />
           </Button>
         </div>
-        <CalendarCard data={data} />
+        <TotalsCard data={data} />
         {/* 下部タブナビゲーションと重ならないためのスペーサー */}
         <div className="h-24"></div>
       </div>

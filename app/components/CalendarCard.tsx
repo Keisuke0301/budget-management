@@ -94,36 +94,36 @@ export function CalendarCard({ data }: CalendarCardProps) {
     : null;
 
   return (
-    <Card className="rounded-3xl border border-slate-200/70 bg-white shadow-[0_4px_24px_rgba(15,23,42,0.05)] py-0 gap-0 overflow-hidden">
-      <CardHeader className="px-5 pt-4 pb-3 flex flex-row items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-            <CalendarDays className="size-4" strokeWidth={2.2} />
+    <Card className="rounded-3xl border border-slate-200/70 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.05)] py-0 gap-0 overflow-hidden">
+      <CardHeader className="px-4 pt-2.5 pb-1.5 flex flex-row items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <div className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+            <CalendarDays className="size-3.5" strokeWidth={2.2} />
           </div>
-          <h2 className="text-base font-extrabold tracking-tight text-slate-800 truncate">
+          <h2 className="text-[15px] font-extrabold tracking-tight text-slate-800 truncate">
             {format(monthPeriodStart, "yyyy年 M月期")}
           </h2>
-          <span className="shrink-0 rounded-full bg-indigo-50 border border-indigo-100/80 px-2 py-0.5 text-[11px] font-bold text-indigo-600">
+          <span className="shrink-0 rounded-full bg-indigo-50 border border-indigo-100/80 px-2 py-0.5 text-[10px] font-bold text-indigo-600 leading-none">
             第{weekNumber}週
           </span>
         </div>
-        <div className="flex items-center gap-2.5 shrink-0 text-[10px] font-semibold text-slate-500">
+        <div className="flex items-center gap-2 shrink-0 text-[10px] font-semibold text-slate-500">
           <span className="inline-flex items-center gap-1">
-            <span className="size-2.5 rounded-sm bg-indigo-100 ring-1 ring-inset ring-indigo-300/80" />
+            <span className="size-2 rounded-sm bg-indigo-100 ring-1 ring-inset ring-indigo-300/80" />
             <span>今週</span>
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="size-2 rounded-full bg-emerald-500" />
+            <span className="size-1.5 rounded-full bg-emerald-500" />
             <span>支出</span>
           </span>
         </div>
       </CardHeader>
-      <CardContent id="calendar-container" className="px-3.5 pb-3.5 pt-0">
-        <div className="grid grid-cols-7 text-center mb-1">
+      <CardContent id="calendar-container" className="px-3 pb-2.5 pt-0">
+        <div className="grid grid-cols-7 text-center mb-0.5">
           {weekdays.map((day, idx) => (
             <div
               key={day}
-              className={`text-[11px] font-bold py-0.5 ${
+              className={`text-[10px] font-bold py-0.5 ${
                 idx === 0
                   ? "text-rose-400"
                   : idx === 6
@@ -135,7 +135,7 @@ export function CalendarCard({ data }: CalendarCardProps) {
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-0.5">
           {days.map(day => {
             const dateKey = format(day, "yyyy-MM-dd");
             const summary = dailyExpenseMap[dateKey];
@@ -180,12 +180,12 @@ export function CalendarCard({ data }: CalendarCardProps) {
                     setSelectedDateKey(prev => (prev === dateKey ? null : dateKey));
                   }
                 }}
-                className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[40px] px-0.5 py-1 rounded-xl select-none cursor-pointer transition-all duration-150 active:scale-[0.95] ${cellStateClass} ${selectedRingClass}`}
+                className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[34px] px-0.5 py-0.5 rounded-lg select-none cursor-pointer transition-all duration-150 active:scale-[0.95] ${cellStateClass} ${selectedRingClass}`}
               >
                 {hasExpense && (
                   <span
                     aria-hidden="true"
-                    className={`absolute top-1 right-1 size-1.5 rounded-full ${
+                    className={`absolute top-0.5 right-0.5 size-1.5 rounded-full ${
                       isToday
                         ? "bg-emerald-300 ring-1 ring-white/80"
                         : inMonth
@@ -194,7 +194,7 @@ export function CalendarCard({ data }: CalendarCardProps) {
                     }`}
                   />
                 )}
-                <span className={`text-[13px] leading-tight font-semibold tabular-nums ${numberColorClass}`}>
+                <span className={`text-[12px] leading-none font-semibold tabular-nums ${numberColorClass}`}>
                   {format(day, "d")}
                 </span>
                 {hasExpense ? (

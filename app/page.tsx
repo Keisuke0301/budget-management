@@ -249,35 +249,35 @@ export default function Home() {
     }
 
     return (
-      <div className="flex flex-col gap-3">
+      <div className="-mt-1.5 flex flex-col gap-2">
         <CalendarCard data={data} />
-        <div className="flex items-stretch gap-2.5">
+        <TotalsCard data={data} />
+        <div className="flex items-stretch gap-2">
           <Button
             id="history-fab"
             variant="outline"
-            className="h-14 shrink-0 rounded-2xl border border-slate-200/80 bg-white/95 px-4 text-slate-700 font-bold shadow-[0_2px_12px_rgba(15,23,42,0.05)] hover:bg-slate-50 hover:border-slate-300/90 active:scale-[0.97] transition-all flex items-center justify-center gap-2.5"
+            className="h-12 shrink-0 rounded-2xl border border-slate-200/80 bg-white/95 px-3.5 text-slate-700 font-bold shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:bg-slate-50 hover:border-slate-300/90 active:scale-[0.97] transition-all flex items-center justify-center gap-2"
             onClick={() => setIsHistoryModalOpen(true)}
           >
-            <span className="flex size-8 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+            <span className="flex size-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
               <History className="size-4" strokeWidth={2.3} />
             </span>
             <span className="text-sm tracking-tight">履歴</span>
           </Button>
           <Button
             id="add-expense-fab"
-            className="flex-1 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 px-4 text-white font-bold shadow-[0_10px_22px_-8px_rgba(79,70,229,0.6)] ring-1 ring-inset ring-white/20 hover:brightness-105 active:scale-[0.97] transition-all flex items-center justify-between gap-2"
+            className="flex-1 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 px-3.5 text-white font-bold shadow-[0_8px_20px_-6px_rgba(79,70,229,0.55)] ring-1 ring-inset ring-white/20 hover:brightness-105 active:scale-[0.97] transition-all flex items-center justify-between gap-2"
             onClick={() => setIsExpenseModalOpen(true)}
           >
-            <span className="flex items-center gap-2.5">
-              <span className="flex size-8 items-center justify-center rounded-xl bg-white/20 text-white">
-                <Plus className="size-5" strokeWidth={2.6} />
+            <span className="flex items-center gap-2">
+              <span className="flex size-7 items-center justify-center rounded-lg bg-white/20 text-white">
+                <Plus className="size-4" strokeWidth={2.6} />
               </span>
-              <span className="text-[15px] tracking-tight">支出を追加</span>
+              <span className="text-sm tracking-tight">支出を追加</span>
             </span>
             <ChevronRight className="size-4 text-white/75" strokeWidth={2.5} />
           </Button>
         </div>
-        <TotalsCard data={data} />
         {/* 下部タブナビゲーションと重ならないためのスペーサー */}
         <div className="h-24"></div>
       </div>

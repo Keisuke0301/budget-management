@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
 import { TotalsCard } from './components/TotalsCard';
 import { CalendarCard } from './components/CalendarCard';
 import { ExpenseModal } from './components/ExpenseModal';
@@ -260,21 +261,53 @@ export default function Home() {
   return (
     <>
       <Toaster position="top-center" />
-      <header className="relative py-2 px-4 flex flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-slate-50 via-white to-white">
-        {/* 装飾的な背景のアクセント */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-full pointer-events-none">
-          <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-blue-100/40 blur-[80px]"></div>      
-          <div className="absolute bottom-[10%] right-[-5%] w-[30%] h-[50%] rounded-full bg-indigo-100/30 blur-[60px]"></div>  
-        </div>
+      <header className="relative h-24 w-full overflow-hidden bg-[#FBD22A] border-b border-[#E5BC1C]/60 shadow-[0_4px_14px_rgba(128,42,45,0.08)]">
+        {/* 温かみのある背景グラデーション */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 20% 50%, rgba(255, 248, 176, 0.45) 0%, transparent 55%)",
+          }}
+        />
 
-        <div className="relative flex flex-col items-center">
-          <h1 className="relative group cursor-default">
-            <span className="text-xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-slate-900 via-slate-800 to-slate-500">
-              Family Hub
-            </span>
-            {/* 下線のアクセント */}
-            <div className="absolute -bottom-1 left-0 w-1/3 h-0.5 bg-gradient-to-r from-indigo-500 to-transparent rounded-full transition-all duration-500 group-hover:w-full"></div>
-          </h1>
+        <div className="relative mx-auto flex h-full w-full max-w-[580px] items-center justify-start pl-6 pr-28 sm:justify-center sm:px-6">
+          {/* タイトル背景のキャラクター画像（黄色背景とシームレスに馴染ませる） */}
+          <div className="pointer-events-none absolute inset-y-0 right-2 sm:right-6 flex items-end">
+            <div className="relative h-full w-24 sm:w-28 overflow-hidden">
+              <Image
+                src="/images/title-bg.jpg"
+                alt=""
+                aria-hidden="true"
+                width={400}
+                height={400}
+                priority
+                className="h-full w-full object-contain object-bottom scale-[1.06] origin-bottom select-none"
+              />
+              {/* 端の色差をなくして背景色に溶け込ませるフェード */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(to right, #FBD22A 0%, transparent 16%, transparent 84%, #FBD22A 100%), linear-gradient(to bottom, #FBD22A 0%, transparent 10%)",
+                }}
+              />
+            </div>
+          </div>
+
+          {/* タイトル */}
+          <div className="relative z-10 flex flex-col items-center">
+            <h1 className="relative group cursor-default rounded-full bg-[#FFF8B0]/85 px-5 py-1.5 shadow-[0_2px_10px_rgba(91,48,40,0.12)] ring-2 ring-[#802A2D]/15 backdrop-blur-[2px]">
+              <span
+                className="text-2xl font-black tracking-tight text-[#5B3028]"
+                style={{ textShadow: "0 1px 0 rgba(255,255,255,0.65)" }}
+              >
+                Family Hub
+              </span>
+              {/* ベレー帽カラーの下線アクセント */}
+              <div className="mx-auto mt-0.5 h-0.5 w-1/2 rounded-full bg-gradient-to-r from-transparent via-[#802A2D]/70 to-transparent transition-all duration-500 group-hover:w-full" />
+            </h1>
+          </div>
         </div>
       </header>
       

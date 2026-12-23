@@ -55,8 +55,8 @@ export function CalendarCard({ data }: CalendarCardProps) {
   const today = new Date(todayTime);
   const monthPeriodStart = new Date(startOfMonthTime);
   const highlightedWeek = {
-    start: startOfWeek(today, { weekStartsOn: 6 }), // 土曜開始
-    end: endOfWeek(today, { weekStartsOn: 6 }) // 金曜終了
+    start: startOfWeek(today, { weekStartsOn: 1 }), // 月曜開始
+    end: endOfWeek(today, { weekStartsOn: 1 }) // 日曜終了
   };
 
   // 日別の支出合計を集計 (ブラウザのローカルタイムゾーン = JST 基準)
@@ -81,12 +81,12 @@ export function CalendarCard({ data }: CalendarCardProps) {
   }, [monthlyExpenses]);
 
   // カレンダーの表示範囲を計算（月の初日から週の初日まで）
-  const weekOptions: StartOfWeekOptions = { weekStartsOn: 0 }; // カレンダー表示は日曜開始・土曜終了
+  const weekOptions: StartOfWeekOptions = { weekStartsOn: 1 }; // カレンダー表示も月曜開始・日曜終了
   const calendarStart = startOfWeek(monthPeriodStart, weekOptions);
   const calendarEnd = endOfWeek(endOfMonth(monthPeriodStart), weekOptions);
 
   const days = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
-  const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+  const weekdays = ["月", "火", "水", "木", "金", "土", "日"];
 
   const selectedSummary = selectedDateKey ? dailyExpenseMap[selectedDateKey] : null;
   const selectedDateLabel = selectedDateKey
@@ -118,9 +118,9 @@ export function CalendarCard({ data }: CalendarCardProps) {
             <div
               key={day}
               className={`text-[11px] font-bold py-1 ${
-                idx === 0
+                idx === 6
                   ? "text-rose-400"
-                  : idx === 6
+                  : idx === 5
                     ? "text-sky-500"
                     : "text-slate-400"
               }`}

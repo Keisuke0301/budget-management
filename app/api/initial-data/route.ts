@@ -14,54 +14,44 @@ import {
 } from "date-fns";
 import { NextResponse } from "next/server";
 
-// GASのロジックに合わせて週の開始を土曜日、終了を金曜日とする
-// @see https://github.com/date-fns/date-fns/issues/822#issuecomment-410526637
+// 週の開始を月曜日、終了を日曜日とする
 const getWeekRange = (date: Date) => {
   const today = startOfDay(date);
-  // getDay() returns 0 for Sunday, 6 for Saturday.
-  // We want to find the previous Saturday.
-  // If today is Saturday (6), diff is 0.
-  // If today is Sunday (0), diff is 1.
-  // If today is Friday (5), diff is 6.
-  const diff = today.getDay() === 6 ? 0 : today.getDay() + 1;
+  // getDay() returns 0 for Sunday, 1 for Monday, ..., 6 for Saturday.
+  // If today is Monday (1), diff is 0.
+  // If today is Sunday (0), diff is 6.
+  const diff = today.getDay() === 0 ? 6 : today.getDay() - 1;
   const startOfWeek = subDays(today, diff);
   const endOfWeek = endOfDay(addDays(startOfWeek, 6));
   return { startOfWeek, endOfWeek };
 };
 
-// GASのgetMonthRangeロジックをdate-fnsで再現
+const getFirstMondayOfMonth = (date: Date) => {
+  let firstMonday = dfnsStartOfMonth(date);
+  while (getDay(firstMonday) !== 1) {
+    firstMonday = addDays(firstMonday, 1);
+  }
+  return firstMonday;
+};
+
+// 月の期間を「その月の最初の月曜日〜翌月の最初の月曜日の前日(日曜)」で算出
 const getMonthRange = (date: Date) => {
   const today = startOfDay(date);
-  const firstDayOfCurrentMonth = dfnsStartOfMonth(today);
-  
-  // Find the first Saturday of the current month's calendar period
-  let firstSaturday = firstDayOfCurrentMonth;
-  while(getDay(firstSaturday) !== 6) {
-    firstSaturday = addDays(firstSaturday, 1);
-  }
+  const firstMonday = getFirstMondayOfMonth(today);
 
   let startOfMonth, endOfMonth;
 
-  if (isBefore(today, firstSaturday)) {
-    // If today is before the first Saturday, we are in the previous month's period
-    const firstDayOfLastMonth = dfnsStartOfMonth(subMonths(today, 1));
-    let firstSaturdayOfLastMonth = firstDayOfLastMonth;
-    while(getDay(firstSaturdayOfLastMonth) !== 6) {
-      firstSaturdayOfLastMonth = addDays(firstSaturdayOfLastMonth, 1);
-    }
-    startOfMonth = firstSaturdayOfLastMonth;
-    endOfMonth = endOfDay(subDays(firstSaturday, 1));
+  if (isBefore(today, firstMonday)) {
+    // 最初の月曜日より前は前月期扱い
+    startOfMonth = getFirstMondayOfMonth(subMonths(today, 1));
+    endOfMonth = endOfDay(subDays(firstMonday, 1));
   } else {
-    // We are in the current month's period
-    startOfMonth = firstSaturday;
-    const firstDayOfNextMonth = dfnsStartOfMonth(addMonths(today, 1));
-    let firstSaturdayOfNextMonth = firstDayOfNextMonth;
-    while(getDay(firstSaturdayOfNextMonth) !== 6) {
-      firstSaturdayOfNextMonth = addDays(firstSaturdayOfNextMonth, 1);
-    }
-    endOfMonth = endOfDay(subDays(firstSaturdayOfNextMonth, 1));
+    // 今月期
+    startOfMonth = firstMonday;
+    const firstMondayOfNextMonth = getFirstMondayOfMonth(addMonths(today, 1));
+    endOfMonth = endOfDay(subDays(firstMondayOfNextMonth, 1));
   }
-  
+
   const numberOfWeeks = Math.ceil((endOfMonth.getTime() - startOfMonth.getTime()) / (1000 * 60 * 60 * 24 * 7));
 
   return { startOfMonth, endOfMonth, numberOfWeeks };

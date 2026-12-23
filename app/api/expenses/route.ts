@@ -2,10 +2,10 @@ import { getSupabaseClient } from "../../lib/supabaseClient";
 import { NextResponse } from "next/server";
 import { startOfDay, endOfDay, getDay, subDays, addDays, format } from "date-fns";
 
-// 週の範囲を計算するヘルパー関数 (土曜〜金曜)
+// 週の範囲を計算するヘルパー関数 (月曜〜日曜)
 const getWeekRange = (date: Date) => {
   const today = startOfDay(date);
-  const diff = today.getDay() === 6 ? 0 : today.getDay() + 1;
+  const diff = today.getDay() === 0 ? 6 : today.getDay() - 1;
   const startOfWeek = subDays(today, diff);
   const endOfWeek = endOfDay(addDays(startOfWeek, 6));
   return { startOfWeek, endOfWeek };

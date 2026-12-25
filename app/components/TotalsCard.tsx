@@ -145,9 +145,6 @@ export function TotalsCard({ data }: TotalsCardProps) {
             今週の予算
           </h2>
         </div>
-        <span className="text-[10px] font-semibold text-slate-400 tabular-nums">
-          計 {totalWeeklyUsage.toLocaleString()} / {totalWeeklyBudget.toLocaleString()}円
-        </span>
       </CardHeader>
       <CardContent className="px-3 pb-2.5 pt-0 flex flex-col gap-1.5">
         <BudgetRow

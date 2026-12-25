@@ -120,16 +120,6 @@ export function CalendarCard({ data }: CalendarCardProps) {
             第{weekNumber}週
           </span>
         </div>
-        <div className="flex items-center gap-2 shrink-0 text-[10px] font-semibold text-slate-500">
-          <span className="inline-flex items-center gap-1">
-            <span className="size-2 rounded-sm bg-indigo-100 ring-1 ring-inset ring-indigo-300/80" />
-            <span>今週</span>
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
-            <span>支出</span>
-          </span>
-        </div>
       </CardHeader>
       <CardContent id="calendar-container" className="px-3 pb-2.5 pt-0">
         <div className="grid grid-cols-7 text-center mb-0.5">

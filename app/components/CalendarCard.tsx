@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   format,
   eachDayOfInterval,
+  startOfMonth,
   endOfMonth,
   startOfWeek,
   endOfWeek,
@@ -80,9 +81,9 @@ export function CalendarCard({ data }: CalendarCardProps) {
     return map;
   }, [monthlyExpenses]);
 
-  // カレンダーの表示範囲を計算（日曜開始・土曜終了）
+  // カレンダーの表示範囲を計算（日曜開始・土曜終了、その月の1日を含む週から）
   const weekOptions: StartOfWeekOptions = { weekStartsOn: 0 };
-  const calendarStart = startOfWeek(monthPeriodStart, weekOptions);
+  const calendarStart = startOfWeek(startOfMonth(monthPeriodStart), weekOptions);
   const calendarEnd = endOfWeek(endOfMonth(monthPeriodStart), weekOptions);
 
   const days = eachDayOfInterval({ start: calendarStart, end: calendarEnd });

@@ -1,9 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { CalendarDays, ShoppingBag, Utensils } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   format,
   eachDayOfInterval,
@@ -15,6 +20,7 @@ import {
   isSameDay,
   isWithinInterval
 } from "date-fns";
+import { ja } from "date-fns/locale";
 import type { StartOfWeekOptions } from "date-fns";
 
 interface MonthlyExpense {
@@ -97,7 +103,7 @@ export function CalendarCard({ data }: CalendarCardProps) {
 
   const selectedSummary = selectedDateKey ? dailyExpenseMap[selectedDateKey] : null;
   const selectedDateLabel = selectedDateKey
-    ? format(new Date(`${selectedDateKey}T00:00:00`), "M月d日")
+    ? format(new Date(`${selectedDateKey}T00:00:00`), "M月d日 (E)", { locale: ja })
     : null;
 
   return (
@@ -224,40 +230,6 @@ export function CalendarCard({ data }: CalendarCardProps) {
           })}
         </div>
 
-        <AnimatePresence initial={false}>
-          {selectedDateKey && selectedDateLabel && (
-            <motion.div
-              key="selected-day-summary"
-              initial={{ opacity: 0, height: 0, marginTop: 0 }}
-              animate={{ opacity: 1, height: "auto", marginTop: 12 }}
-              exit={{ opacity: 0, height: 0, marginTop: 0 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden"
-            >
-              <div className="rounded-2xl bg-slate-50/90 border border-slate-200/70 px-3.5 py-2.5 text-xs text-slate-700">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-600">{selectedDateLabel}の支出</span>
-                  <span className="text-sm font-extrabold text-slate-900 tabular-nums">
-                    {selectedSummary ? `${selectedSummary.total.toLocaleString()}円` : "記録なし"}
-                  </span>
-                </div>
-                {selectedSummary && (
-                  <div className="mt-1.5 flex items-center gap-3 text-[11px] font-medium text-slate-500 tabular-nums">
-                    <span className="inline-flex items-center gap-1">
-                      <Utensils className="size-3 text-emerald-500" strokeWidth={2.3} />
-                      食費 {selectedSummary.food.toLocaleString()}円
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <ShoppingBag className="size-3 text-sky-500" strokeWidth={2.3} />
-                      日用品 {selectedSummary.dailyGoods.toLocaleString()}円
-                    </span>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-slate-50/90 border border-slate-200/70 px-3.5 py-2">
           <div className="flex items-baseline gap-1.5">
             <span className="text-[11px] font-bold text-slate-500">今月期の支出</span>
@@ -278,6 +250,68 @@ export function CalendarCard({ data }: CalendarCardProps) {
           </div>
         </div>
       </CardContent>
+
+      <Dialog
+        open={Boolean(selectedDateKey)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedDateKey(null);
+        }}
+      >
+        <DialogContent className="max-w-xs rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xl gap-3">
+          <DialogHeader className="text-left space-y-0">
+            <DialogTitle className="flex items-center gap-2 text-base font-extrabold text-slate-800">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <CalendarDays className="size-4" strokeWidth={2.2} />
+              </span>
+              <span>{selectedDateLabel}の支出</span>
+              {selectedSummary && (
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">
+                  {selectedSummary.count}件
+                </span>
+              )}
+            </DialogTitle>
+          </DialogHeader>
+
+          {selectedSummary ? (
+            <div className="space-y-3">
+              <div className="rounded-2xl bg-slate-50 border border-slate-200/70 px-4 py-3 flex items-baseline justify-between">
+                <span className="text-xs font-bold text-slate-500">合計</span>
+                <span className="text-2xl font-black text-slate-900 tabular-nums">
+                  {selectedSummary.total.toLocaleString()}
+                  <span className="text-xs font-bold text-slate-600 ml-0.5">円</span>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-2xl bg-emerald-50/60 border border-emerald-200/60 px-3 py-2.5">
+                  <div className="flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+                    <Utensils className="size-3.5 text-emerald-500" strokeWidth={2.3} />
+                    <span>食費</span>
+                  </div>
+                  <div className="mt-1 text-sm font-extrabold text-slate-900 tabular-nums">
+                    {selectedSummary.food.toLocaleString()}
+                    <span className="text-[11px] font-bold text-slate-500 ml-0.5">円</span>
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-sky-50/60 border border-sky-200/60 px-3 py-2.5">
+                  <div className="flex items-center gap-1 text-[11px] font-bold text-sky-700">
+                    <ShoppingBag className="size-3.5 text-sky-500" strokeWidth={2.3} />
+                    <span>日用品</span>
+                  </div>
+                  <div className="mt-1 text-sm font-extrabold text-slate-900 tabular-nums">
+                    {selectedSummary.dailyGoods.toLocaleString()}
+                    <span className="text-[11px] font-bold text-slate-500 ml-0.5">円</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-2xl bg-slate-50 border border-slate-200/70 px-4 py-5 text-center text-xs font-bold text-slate-400">
+              この日の支出記録はありません
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

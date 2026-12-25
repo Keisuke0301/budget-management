@@ -13,7 +13,7 @@ import { ChoreStatsModal } from './components/ChoreStatsModal';
 import { TabNavigation } from './components/TabNavigation';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
-import { ChevronRight, History, Plus, Trophy } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { MasterCategory, PetInfo, PetItem, DiaryRecord, PlantInfo } from './types';
 import RewardsScreen from './components/RewardsScreen';
 import Gacha from './components/Gacha';
@@ -252,32 +252,6 @@ export default function Home() {
       <div className="-mt-1.5 flex flex-col gap-2">
         <CalendarCard data={data} />
         <TotalsCard data={data} />
-        <div className="flex items-stretch gap-2">
-          <Button
-            id="history-fab"
-            variant="outline"
-            className="h-12 shrink-0 rounded-2xl border border-slate-200/80 bg-white/95 px-3.5 text-slate-700 font-bold shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:bg-slate-50 hover:border-slate-300/90 active:scale-[0.97] transition-all flex items-center justify-center gap-2"
-            onClick={() => setIsHistoryModalOpen(true)}
-          >
-            <span className="flex size-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
-              <History className="size-4" strokeWidth={2.3} />
-            </span>
-            <span className="text-sm tracking-tight">履歴</span>
-          </Button>
-          <Button
-            id="add-expense-fab"
-            className="flex-1 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 px-3.5 text-white font-bold shadow-[0_8px_20px_-6px_rgba(79,70,229,0.55)] ring-1 ring-inset ring-white/20 hover:brightness-105 active:scale-[0.97] transition-all flex items-center justify-between gap-2"
-            onClick={() => setIsExpenseModalOpen(true)}
-          >
-            <span className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-white/20 text-white">
-                <Plus className="size-4" strokeWidth={2.6} />
-              </span>
-              <span className="text-sm tracking-tight">支出を追加</span>
-            </span>
-            <ChevronRight className="size-4 text-white/75" strokeWidth={2.5} />
-          </Button>
-        </div>
         {/* 下部タブナビゲーションと重ならないためのスペーサー */}
         <div className="h-24"></div>
       </div>
@@ -340,6 +314,17 @@ export default function Home() {
       <div className="container">
         {renderContent()}
       </div>
+
+      {activeTab === 'budget' && (
+        <>
+          <Button id="history-fab" className="fab history-fab" onClick={() => setIsHistoryModalOpen(true)}>
+            📜
+          </Button>
+          <Button id="add-expense-fab" className="fab" onClick={() => setIsExpenseModalOpen(true)}>
+            ＋
+          </Button>
+        </>
+      )}
 
       {activeTab === 'chores' && (
         <>

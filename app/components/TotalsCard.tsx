@@ -13,8 +13,6 @@ interface InitialData {
   dailyGoodsBudget: number;
   weeklyFoodUsage: number;
   weeklyDailyGoodsUsage: number;
-  monthlyFoodUsage: number;
-  monthlyDailyGoodsUsage: number;
 }
 
 interface TotalsCardProps {
@@ -26,7 +24,6 @@ interface BudgetRowProps {
   icon: React.ReactNode;
   usage: number;
   budget: number;
-  monthly: number;
   iconClassName: string;
   barGradientClassName: string;
 }
@@ -36,7 +33,6 @@ function BudgetRow({
   icon,
   usage,
   budget,
-  monthly,
   iconClassName,
   barGradientClassName,
 }: BudgetRowProps) {
@@ -122,9 +118,6 @@ function BudgetRow({
         >
           {roundedRatio}%
         </span>
-        <span className="text-[10px] font-medium text-slate-400 tabular-nums shrink-0">
-          月 {monthly.toLocaleString()}円
-        </span>
       </div>
     </div>
   );
@@ -136,8 +129,6 @@ export function TotalsCard({ data }: TotalsCardProps) {
     dailyGoodsBudget,
     weeklyFoodUsage,
     weeklyDailyGoodsUsage,
-    monthlyFoodUsage,
-    monthlyDailyGoodsUsage,
   } = data;
 
   const totalWeeklyUsage = weeklyFoodUsage + weeklyDailyGoodsUsage;
@@ -164,7 +155,6 @@ export function TotalsCard({ data }: TotalsCardProps) {
           icon={<Utensils className="size-3.5" strokeWidth={2.2} />}
           usage={weeklyFoodUsage}
           budget={foodBudget}
-          monthly={monthlyFoodUsage}
           iconClassName="bg-emerald-50 text-emerald-600"
           barGradientClassName="from-emerald-400 to-teal-500"
         />
@@ -173,7 +163,6 @@ export function TotalsCard({ data }: TotalsCardProps) {
           icon={<ShoppingBag className="size-3.5" strokeWidth={2.2} />}
           usage={weeklyDailyGoodsUsage}
           budget={dailyGoodsBudget}
-          monthly={monthlyDailyGoodsUsage}
           iconClassName="bg-sky-50 text-sky-600"
           barGradientClassName="from-sky-400 to-indigo-500"
         />

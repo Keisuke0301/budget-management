@@ -36,6 +36,8 @@ interface InitialData {
   endOfWeekTime: number;
   startOfMonthTime: number;
   weekNumber: number;
+  monthlyFoodUsage: number;
+  monthlyDailyGoodsUsage: number;
   monthlyExpenses?: MonthlyExpense[];
 }
 
@@ -48,8 +50,12 @@ export function CalendarCard({ data }: CalendarCardProps) {
     todayTime,
     startOfMonthTime,
     weekNumber,
+    monthlyFoodUsage,
+    monthlyDailyGoodsUsage,
     monthlyExpenses
   } = data;
+
+  const totalMonthlyUsage = monthlyFoodUsage + monthlyDailyGoodsUsage;
 
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
 
@@ -251,6 +257,26 @@ export function CalendarCard({ data }: CalendarCardProps) {
             </motion.div>
           )}
         </AnimatePresence>
+
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-slate-50/90 border border-slate-200/70 px-3.5 py-2">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[11px] font-bold text-slate-500">今月期の支出</span>
+            <span className="text-sm font-extrabold text-slate-900 tabular-nums">
+              {totalMonthlyUsage.toLocaleString()}
+              <span className="text-[11px] font-bold text-slate-600 ml-0.5">円</span>
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5 text-[11px] font-semibold text-slate-500 tabular-nums">
+            <span className="inline-flex items-center gap-1">
+              <Utensils className="size-3 text-emerald-500" strokeWidth={2.3} />
+              {monthlyFoodUsage.toLocaleString()}円
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <ShoppingBag className="size-3 text-sky-500" strokeWidth={2.3} />
+              {monthlyDailyGoodsUsage.toLocaleString()}円
+            </span>
+          </div>
+        </div>
       </CardContent>
     </Card>
   );
